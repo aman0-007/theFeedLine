@@ -28,6 +28,7 @@ const main = $('#main');
 sidebarEl.innerHTML = String(sidebar());
 topbarEl.innerHTML = String(topbar());
 bottomNavEl.innerHTML = String(bottomNav());
+setDetailMode(false);
 
 const FEED_KEYS = new Set(FEEDS.map((f) => f.key));
 
@@ -229,7 +230,7 @@ const router = createRouter({
     { pattern: '/saved', handler: (m) => show('saved', library.saved, m) },
     { pattern: '/history', handler: (m) => show('history', library.history, m) },
     { pattern: '/item/:id', handler: (m) => show(null, itemView, m, { detail: true }) },
-    { pattern: '/user/:id', handler: (m) => show(null, userView, m, { detail: true }) },
+    { pattern: '/user/:id', handler: (m) => show(null, userView, m) },
     {
       pattern: '/:feed',
       handler: (m) => (FEED_KEYS.has(m.params.feed)

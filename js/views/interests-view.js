@@ -126,7 +126,7 @@ export async function render(outlet, { signal }) {
           })}
         </form>
         <button type="button" class="button button--quiet interests-bar__edit" data-action="edit-interests">
-          ${icon('interests')}<span>Edit</span>
+          ${icon('edit')}<span>Edit</span>
         </button>
       </div>
       <div data-slot="list" aria-busy="true">${storyListSkeleton(10)}</div>`);

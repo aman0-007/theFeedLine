@@ -9,7 +9,7 @@ import { emptyState } from '../components/empty-state.js';
 import { loadMoreFooter, bindLoadMore } from '../components/load-more.js';
 import { hn } from '../services/hn.js';
 import { readIds, savedIds, readingProgress } from '../services/library.js';
-import { errorState, isAbortError, childController, backLink } from './shared.js';
+import { errorState, isAbortError, childController } from './shared.js';
 
 const HITS_PER_PAGE = 20;
 const TABS = [
@@ -30,7 +30,6 @@ export async function render(outlet, { params, query, signal }) {
   document.title = `${username} — The FeedLine`;
 
   outlet.innerHTML = String(html`
-    ${backLink()}
     ${pageHeader({ kicker: 'Profile', title: username, meta: pageHeaderMetaSkeleton(), showDate: false })}
     <div data-slot="profile"></div>`);
 
