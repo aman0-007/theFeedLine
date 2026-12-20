@@ -12,11 +12,14 @@ const SAVE_EVERY = 1500;       // ms between progress writes while scrolling
 const RESUME_RANGE = [0.08, 0.92];
 
 /**
- * @param {{ outlet: HTMLElement, storyId: number, words: number, signal: AbortSignal, allowResume?: boolean }} opts
- *   words: everything on the page worth reading (post + comments) — sets how long
- *          the reader must stay before reaching the end counts as having read it
+ * @param {{ outlet: HTMLElement, storyId: number, words: number, signal: AbortSignal,
+ *           allowResume?: boolean, content?: HTMLElement | null }} opts
+ *   words:   everything being tracked that's worth reading — sets how long the
+ *            reader must stay before reaching the end counts as having read it
+ *   content: when given, progress runs to this element's bottom edge (e.g. the
+ *            post itself, leaving out the comments) instead of the whole page
  */
-export function trackReading({ outlet, storyId, words, signal, allowResume = true }) {
+export function trackReading({ outlet, storyId, words, signal, allowResume = true, content = null }) {
   outlet.insertAdjacentHTML('afterbegin', String(readingProgressBar()));
   const bar = outlet.querySelector('.reading-progress');
   const fill = bar.querySelector('.reading-progress__bar');
@@ -34,8 +37,9 @@ export function trackReading({ outlet, storyId, words, signal, allowResume = tru
   let lastSave = 0;
   let frame = 0;
 
+  const span = () => scrollSpan(content);
   const measure = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const max = span();
     return max <= 0 ? 1 : Math.min(1, Math.max(0, window.scrollY / max));
   };
 
@@ -85,12 +89,21 @@ export function trackReading({ outlet, storyId, words, signal, allowResume = tru
   schedule();
 
   if (allowResume && !completed && furthest >= RESUME_RANGE[0] && furthest <= RESUME_RANGE[1]) {
-    offerResume({ outlet, target: furthest, signal });
+    offerResume({ outlet, target: furthest, signal, span });
   }
 }
 
+/** How far the page can scroll before the tracked region's end is in view. */
+function scrollSpan(content) {
+  if (content?.isConnected) {
+    const end = content.getBoundingClientRect().bottom + window.scrollY;
+    return end - window.innerHeight;
+  }
+  return document.documentElement.scrollHeight - window.innerHeight;
+}
+
 /** A small floating button that scrolls back to the saved position. */
-function offerResume({ outlet, target, signal }) {
+function offerResume({ outlet, target, signal, span }) {
   setTimeout(() => {
     // Skip if the page was already scrolled (e.g. restored on Back).
     if (signal.aborted || window.scrollY > 40) return;
@@ -107,8 +120,7 @@ function offerResume({ outlet, target, signal }) {
     const timer = setTimeout(dismiss, 9000);
 
     prompt.addEventListener('click', () => {
-      const max = document.documentElement.scrollHeight - window.innerHeight;
-      window.scrollTo({ top: target * max, behavior: 'smooth' });
+      window.scrollTo({ top: target * Math.max(0, span()), behavior: 'smooth' });
       dismiss();
     });
     addEventListener('scroll', onScroll, { passive: true, signal });

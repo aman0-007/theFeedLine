@@ -96,10 +96,14 @@ export async function render(outlet, { params, query, signal }) {
   outlet.addEventListener('click', (e) => onClick(e, { outlet, ctx, signal }), { signal });
 
   // Progress bar, saved position and auto "read" — not when opened at a specific comment.
+  // A post with its own text is tracked to the end of that text, not through the
+  // comments; link posts have only the discussion to read, so the whole page counts.
+  const postOnly = (story.wordCount ?? 0) >= MIN_WORDS_FOR_READING_TIME;
   trackReading({
     outlet,
     storyId: story.id,
-    words: (story.wordCount ?? 0) + discussionWords,
+    words: postOnly ? story.wordCount : (story.wordCount ?? 0) + discussionWords,
+    content: postOnly ? storySlot.querySelector('.story-page') : null,
     signal,
     allowResume: !targetId,
   });
