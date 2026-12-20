@@ -1,0 +1,64 @@
+/* ==========================================================================
+   Prose — sanitized HN markup: story text, comments, profiles, search hits
+   ========================================================================== */
+
+.prose {
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  line-height: 1.55;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.prose p + p,
+.prose p + pre,
+.prose pre + p,
+.prose blockquote,
+.prose p + blockquote {
+  margin-top: 0.75em;
+}
+
+.prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+
+.prose a:hover {
+  color: var(--accent-hover);
+  text-decoration-color: currentColor;
+}
+
+.prose i,
+.prose em {
+  font-style: italic;
+}
+
+.prose code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.86em;
+}
+
+.prose pre {
+  padding: var(--space-3);
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  background: var(--bg-sunken);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  white-space: pre;
+  overflow-wrap: normal;
+}
+
+.prose pre code {
+  font-size: inherit;
+}
+
+.prose blockquote {
+  padding-left: var(--space-3);
+  border-left: 2px solid var(--rule);
+  color: var(--ink-2);
+}

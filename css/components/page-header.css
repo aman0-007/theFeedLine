@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Page header — a newspaper-style section head
+   ========================================================================== */
+
+.page-header {
+  padding: var(--space-5) 0 var(--space-4);
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.page-header__top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-1);
+}
+
+.page-header__kicker {
+  color: var(--accent);
+}
+
+.page-header__date {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+.page-header__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.page-header__meta {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  min-height: 1.5em;
+}
+
+@media (min-width: 1024px) {
+  .page-header {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--rule-strong);
+    border-bottom-color: var(--rule-strong);
+  }
+
+  .page-header__title {
+    font-size: var(--text-2xl);
+  }
+
+  /* the sidebar masthead already carries the dateline */
+  .page-header__date {
+    display: none;
+  }
+}

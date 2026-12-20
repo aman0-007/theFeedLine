@@ -1,0 +1,137 @@
+/* ==========================================================================
+   The FeedLine — design tokens
+   Every color, size and duration used by the UI is defined here.
+   ========================================================================== */
+
+:root {
+  /* ---- Typefaces -------------------------------------------------------- */
+  --font-serif: "Newsreader", "Iowan Old Style", "Charter", "Georgia", serif;
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* ---- Type scale (rem; 1rem = 16px) ------------------------------------ */
+  --text-2xs: 0.6875rem;  /* 11px — labels, overlines            */
+  --text-xs:  0.75rem;    /* 12px — domains, captions            */
+  --text-sm:  0.8125rem;  /* 13px — story metadata               */
+  --text-base: 0.9375rem; /* 15px — UI body                      */
+  --text-md:  1.0625rem;  /* 17px — story headlines (list)       */
+  --text-lg:  1.1875rem;  /* 19px — story headlines (desktop)    */
+  --text-xl:  1.5rem;     /* 24px — lead headline, page title sm */
+  --text-2xl: 1.875rem;   /* 30px — page title                   */
+
+  --leading-tight: 1.22;
+  --leading-snug: 1.32;
+  --leading-normal: 1.5;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+
+  --tracking-tight: -0.011em;
+  --tracking-caps: 0.08em;
+
+  /* ---- Spacing (4px grid) ----------------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+
+  /* ---- Shape ------------------------------------------------------------ */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-pill: 999px;
+  --rule-width: 1px;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --sidebar-w: 244px;
+  --rail-w: 296px;
+  --content-w: 712px;            /* reading column */
+  --content-w-wide: 1072px;      /* reading column + rail */
+  --gutter: var(--space-4);
+  --topbar-h: 52px;
+  --tabs-h: 42px;
+  --bottom-nav-h: 58px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+
+  /* ---- Layers ----------------------------------------------------------- */
+  --z-sticky: 20;
+  --z-nav: 30;
+  --z-skip: 100;
+}
+
+/* Breakpoints (mirrored in js/config.js — CSS custom properties can't be
+   used inside media queries):
+     md  640px   large phones landscape / small tablets
+     lg  1024px  sidebar appears, bottom nav disappears
+     xl  1280px  right rail appears                                       */
+
+@media (min-width: 1024px) {
+  :root { --gutter: var(--space-8); }
+}
+
+/* ---- Light theme: warm paper, near-black ink, one rust accent ----------- */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #faf9f6;
+  --bg-raised: #ffffff;
+  --bg-sunken: #f3f1ec;
+  --bg-hover: #efece5;
+  --bg-active: #e9e5dc;
+
+  --ink: #1c1b19;
+  --ink-2: #47443e;          /* secondary text, excerpts   */
+  --ink-3: #6f6b63;          /* metadata — 5.0:1 on --bg   */
+  --ink-read: #7d786f;       /* visited headlines          */
+  --ink-inverse: #faf9f6;
+
+  --rule: #e4e0d7;
+  --rule-strong: #1c1b19;
+
+  --accent: #b23f1b;         /* rust — 5.6:1 on --bg       */
+  --accent-hover: #93330f;
+  --accent-soft: #f5e6df;
+
+  --focus: #b23f1b;
+  --skeleton: #ebe8e1;
+  --shadow-nav: 0 -1px 0 var(--rule);
+}
+
+/* ---- Dark theme: warm charcoal, not pure black --------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #141311;
+  --bg-raised: #1b1a17;
+  --bg-sunken: #100f0d;
+  --bg-hover: #201e1b;
+  --bg-active: #2a2824;
+
+  --ink: #ebe7df;
+  --ink-2: #bcb7ad;
+  --ink-3: #8f8a80;          /* 5.3:1 on --bg */
+  --ink-read: #7f7a71;
+  --ink-inverse: #141311;
+
+  --rule: #2b2925;
+  --rule-strong: #ebe7df;
+
+  --accent: #e8805a;
+  --accent-hover: #f09772;
+  --accent-soft: #33211a;
+
+  --focus: #e8805a;
+  --skeleton: #24221f;
+  --shadow-nav: 0 -1px 0 var(--rule);
+}

@@ -1,0 +1,9 @@
+{
+  "name": "the-feedline",
+  "private": true,
+  "type": "module",
+  "description": "The FeedLine — an editorial Hacker News reader (static PWA, no build step).",
+  "scripts": {
+    "start": "python3 -m http.server 5173 --bind 127.0.0.1"
+  }
+}

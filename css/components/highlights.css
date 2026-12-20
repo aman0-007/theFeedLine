@@ -1,0 +1,175 @@
+/* ==========================================================================
+   Home modules for screens without the right rail (< 1280px):
+   a swipeable "Most discussed" strip, a "Rising on New" panel woven into the
+   feed, the "About this edition" note under it, and a live indicator.
+   ========================================================================== */
+
+/* ---- Inserts in the story list ------------------------------------------- */
+
+.feed-insert {
+  padding: var(--space-5) 0;
+  border-bottom: var(--rule-width) solid var(--rule);
+  animation: insert-in 0.4s var(--ease) both;
+}
+
+@keyframes insert-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+
+.highlights__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.highlights__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.highlights__hint {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+}
+
+.highlights__hint::after {
+  content: " →";
+}
+
+.highlights__track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: min(78%, 17rem);
+  gap: var(--space-3);
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+}
+
+.highlights__track::-webkit-scrollbar {
+  display: none;
+}
+
+.highlight-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: var(--space-2);
+  min-height: 9.5rem;
+  padding: var(--space-4);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--radius-md);
+  background: var(--bg-raised);
+  scroll-snap-align: start;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+
+.highlight-card:hover {
+  border-color: var(--ink-3);
+}
+
+.highlight-card__rank {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  line-height: 1;
+  font-variant-numeric: lining-nums;
+  color: var(--accent);
+}
+
+.highlight-card__link {
+  font-family: var(--font-serif);
+  font-size: var(--text-md);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* whole card is the tap target */
+.highlight-card__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.highlight-card__meta {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.feed-insert--panel .rail-section {
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-sunken);
+}
+
+.feed-insert--panel .rail-section__title {
+  color: var(--accent);
+  border-bottom-color: var(--rule);
+}
+
+/* ---- Colophon under the feed ----------------------------------------------- */
+
+.feed-colophon {
+  padding-top: var(--space-8);
+}
+
+/* ---- Live indicator ------------------------------------------------------------ */
+
+.page-header__meta[data-live="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: 0.05em;
+  animation: live-pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes live-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+  60% { box-shadow: 0 0 0 5px transparent; }
+}
+
+[data-offline] .page-header__meta[data-live="true"]::before {
+  background: var(--ink-3);
+  animation: none;
+}
+
+/* ---- Wide screens: the rail carries all of this -------------------------------- */
+
+@media (min-width: 1280px) {
+  .feed-insert,
+  .feed-colophon {
+    display: none;
+  }
+}
+
+@media (min-width: 640px) {
+  .highlights__track {
+    grid-auto-columns: 15.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feed-insert,
+  .page-header__meta[data-live="true"]::before {
+    animation: none;
+  }
+}

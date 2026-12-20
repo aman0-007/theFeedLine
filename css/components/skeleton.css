@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Loading skeletons — mirror the geometry of the real components so the
+   page doesn't jump when content arrives. A quiet pulse, no shimmer sweep.
+   ========================================================================== */
+
+.skel {
+  display: block;
+  background: var(--skeleton);
+  border-radius: 3px;
+  animation: skel-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Stagger rows so the list breathes instead of blinking in unison */
+.story--skeleton:nth-child(3n + 2) .skel { animation-delay: 0.15s; }
+.story--skeleton:nth-child(3n + 3) .skel { animation-delay: 0.3s; }
+
+.story--skeleton .story__rank {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.3em;
+}
+
+.skel--rank {
+  width: 1rem;
+  height: 0.85em;
+}
+
+.skel--line {
+  height: 0.8em;
+  margin-top: 0.35em;
+}
+
+.skel--line + .skel--line {
+  margin-top: 0.55em;
+}
+
+.skel--meta {
+  height: 0.65em;
+  width: 46%;
+  margin-top: 0.85em;
+}
+
+/* Vary headline widths so it reads as text, not as bars */
+.story--skeleton:nth-child(4n + 1) .skel--line:first-child { width: 94%; }
+.story--skeleton:nth-child(4n + 1) .skel--line:nth-child(2) { width: 58%; }
+.story--skeleton:nth-child(4n + 2) .skel--line:first-child { width: 81%; }
+.story--skeleton:nth-child(4n + 2) .skel--line:nth-child(2) { display: none; }
+.story--skeleton:nth-child(4n + 3) .skel--line:first-child { width: 97%; }
+.story--skeleton:nth-child(4n + 3) .skel--line:nth-child(2) { width: 36%; }
+.story--skeleton:nth-child(4n + 4) .skel--line:first-child { width: 72%; }
+.story--skeleton:nth-child(4n + 4) .skel--line:nth-child(2) { display: none; }
+.story--skeleton:nth-child(odd) .skel--meta { width: 38%; }
+
+.story--skeleton.story--lead .skel--line {
+  height: 1.1em;
+}
+
+.story--skeleton.story--lead .skel--rank {
+  width: 1.1rem;
+  height: 1.2em;
+}
+
+/* Page header meta placeholder */
+.skel--text-sm {
+  display: inline-block;
+  width: 11rem;
+  height: 0.7em;
+  vertical-align: middle;
+}
+
+/* Rail */
+.skel--rail-line {
+  height: 0.75em;
+  margin-top: 0.3em;
+}
+
+.rail-list__item--skeleton .skel--rail-line:nth-child(2) { width: 70%; }
+.rail-list__item--skeleton .skel--rail-meta { width: 40%; height: 0.6em; margin-top: 0.6em; }

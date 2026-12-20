@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Story page — headline, metadata, actions, post text, poll
+   ========================================================================== */
+
+.story-page {
+  padding: var(--space-5) 0 var(--space-6);
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.story-page__header .page-header__top {
+  margin-bottom: var(--space-2);
+}
+
+.story-page__domain {
+  font-size: var(--text-xs);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.story-page__title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: var(--weight-medium);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.story-page__title a {
+  text-decoration-line: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  transition: text-decoration-color var(--dur-fast) var(--ease);
+}
+
+.story-page__title a:hover {
+  text-decoration-color: currentColor;
+}
+
+.story-page__meta {
+  margin-top: var(--space-3);
+}
+
+.story-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+/* Save toggle: visible label follows aria-pressed */
+.story-page__save-on { display: none; }
+.story-page__save[aria-pressed="true"] { color: var(--accent); border-color: var(--accent-soft); background: var(--accent-soft); }
+.story-page__save[aria-pressed="true"] svg path { fill: currentColor; }
+.story-page__save[aria-pressed="true"] .story-page__save-on { display: inline; }
+.story-page__save[aria-pressed="true"] .story-page__save-off { display: none; }
+
+.story-page__text {
+  margin-top: var(--space-6);
+  max-width: 40rem;
+}
+
+/* ---- Poll --------------------------------------------------------------- */
+
+.poll__options {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+  max-width: 40rem;
+}
+
+.poll__row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font-size: var(--text-base);
+}
+
+.poll__text {
+  font-family: var(--font-serif);
+}
+
+.poll__score {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.poll__bar {
+  display: block;
+  height: 4px;
+  margin-top: var(--space-2);
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--bg-sunken) var(--pct));
+}
+
+/* ---- Skeleton ----------------------------------------------------------- */
+
+.story-page--skeleton .story-page__header {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.skel--title {
+  height: 1.4em;
+  width: 92%;
+}
+
+.skel--title-short {
+  width: 55%;
+}
+
+@media (min-width: 1024px) {
+  .story-page {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .story-page__title {
+    font-size: var(--text-2xl);
+  }
+
+  .story-page__domain {
+    font-size: var(--text-sm);
+  }
+}

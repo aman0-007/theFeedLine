@@ -1,0 +1,239 @@
+/* ==========================================================================
+   Filters (chips), unranked result lists, profile page
+   ========================================================================== */
+
+.search-filters {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.chip-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip-group__legend {
+  float: left; /* lets the legend sit inline in a flex fieldset */
+  width: 4.5rem;
+  flex-shrink: 0;
+  padding: 0;
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.chip-group__options {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.chip-group__options::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chip__input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chip__label {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 var(--space-3);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+
+.chip__label:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.chip__input:checked + .chip__label {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+
+.chip__input:focus-visible + .chip__label {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---- Unranked lists (search results, profile activity) ------------------ */
+
+.story-list--plain .story {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.story-list--plain .story__rank {
+  display: none;
+}
+
+/* ---- Profile ------------------------------------------------------------ */
+
+.profile__about {
+  max-width: 40rem;
+  padding-top: var(--space-5);
+  font-size: var(--text-base);
+}
+
+.profile__links {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-4) 0 0;
+  margin-left: calc(-1 * var(--space-4));
+}
+
+.profile__tabs {
+  margin-top: var(--space-3);
+}
+
+/* ---- Search head (compact) ----------------------------------------------- */
+
+.search-head {
+  padding-top: var(--space-4);
+}
+
+.search-filters--compact {
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+}
+
+.chip-group--bare {
+  display: block;
+}
+
+.chip-group--bare .chip-group__options {
+  /* let chips scroll edge to edge on phones */
+  margin-inline: calc(-1 * var(--gutter));
+  padding-inline: var(--gutter);
+  scroll-padding-inline: var(--gutter);
+}
+
+.search-filters__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.search-filters__meta {
+  margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.select-chip {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.select-chip__select {
+  height: 30px;
+  padding: 0 1.75rem 0 var(--space-3);
+  border: var(--rule-width) solid var(--rule);
+  border-radius: var(--radius-pill);
+  background: var(--bg-raised);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+  appearance: none;
+  cursor: pointer;
+}
+
+.select-chip__select:hover {
+  border-color: var(--ink-3);
+  color: var(--ink);
+}
+
+.select-chip__chevron {
+  position: absolute;
+  right: 10px;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+
+@media (pointer: coarse) {
+  .select-chip__select {
+    font-size: 16px; /* no iOS focus zoom */
+    height: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .search-head {
+    padding-top: var(--space-4);
+    border-top: 2px solid var(--rule-strong);
+  }
+
+  .search-filters--compact {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--space-4);
+  }
+
+  .chip-group--bare .chip-group__options {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+/* ---- Library (Saved, History) --------------------------------------------- */
+
+.library-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: var(--space-2);
+  margin-right: calc(-1 * var(--space-4));
+}
+
+.library-actions .button.is-armed {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.history-day__title {
+  padding: var(--space-5) 0 var(--space-2);
+  border-bottom: var(--rule-width) solid var(--rule-strong);
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--ink);
+}

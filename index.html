@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="format-detection" content="telephone=no, date=no, email=no, address=no">
+  <title>The FeedLine</title>
+  <meta name="description" content="The FeedLine — Hacker News, set in type. A calm, editorial reader for the stories technologists are discussing.">
+  <meta name="theme-color" content="#faf9f6">
+
+  <!-- Branding: SVG favicon for modern browsers, ICO fallback, home-screen icons, PWA manifest -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="application-name" content="The FeedLine">
+  <meta name="apple-mobile-web-app-title" content="FeedLine">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <link rel="preload" href="assets/fonts/newsreader-opsz.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/inter-wght.woff2" as="font" type="font/woff2" crossorigin>
+
+  <!-- Resolve the theme before first paint to avoid a flash of the wrong palette. -->
+  <script>
+    (function () {
+      var pref = 'system';
+      try { pref = localStorage.getItem('feedline:theme') || 'system'; } catch (e) {}
+      var dark = pref === 'dark' || (pref === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.themePref = pref;
+    })();
+  </script>
+
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components/sidebar.css">
+  <link rel="stylesheet" href="css/components/topbar.css">
+  <link rel="stylesheet" href="css/components/bottom-nav.css">
+  <link rel="stylesheet" href="css/components/page-header.css">
+  <link rel="stylesheet" href="css/components/story-card.css">
+  <link rel="stylesheet" href="css/components/rail.css">
+  <link rel="stylesheet" href="css/components/skeleton.css">
+  <link rel="stylesheet" href="css/components/controls.css">
+  <link rel="stylesheet" href="css/components/empty-state.css">
+  <link rel="stylesheet" href="css/components/prose.css">
+  <link rel="stylesheet" href="css/components/story-page.css">
+  <link rel="stylesheet" href="css/components/comments.css">
+  <link rel="stylesheet" href="css/components/filters.css">
+  <link rel="stylesheet" href="css/components/highlights.css">
+  <link rel="stylesheet" href="css/components/reading.css">
+  <link rel="stylesheet" href="css/components/interests.css">
+  <link rel="stylesheet" href="css/components/pwa.css">
+
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="app">
+    <aside class="app__sidebar" id="sidebar" aria-label="Sections"></aside>
+    <header class="app__topbar" id="topbar"></header>
+
+    <main class="app__main" id="main" tabindex="-1">
+      <div class="app__view" id="view" aria-live="polite"></div>
+    </main>
+
+    <nav class="app__bottom-nav" id="bottom-nav" aria-label="Primary"></nav>
+  </div>
+</body>
+</html>

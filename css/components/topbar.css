@@ -1,0 +1,105 @@
+/* ==========================================================================
+   Mobile / tablet top bar with scrollable section tabs (< 1024px)
+   ========================================================================== */
+
+.app__topbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  background: var(--bg);
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.topbar__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-h);
+  padding-inline: var(--space-4) var(--space-2);
+  max-width: calc(var(--content-w) + 2 * var(--gutter));
+  margin-inline: auto;
+}
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* ---- Section tabs ------------------------------------------------------- */
+
+.section-tabs {
+  display: flex;
+  gap: var(--space-5);
+  height: var(--tabs-h);
+  padding-inline: var(--space-4);
+  max-width: calc(var(--content-w) + 2 * var(--gutter));
+  margin-inline: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+}
+
+.section-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.section-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--ink-3);
+  scroll-snap-align: start;
+  white-space: nowrap;
+}
+
+.section-tab:hover {
+  color: var(--ink);
+}
+
+.section-tab[aria-current="page"] {
+  color: var(--ink);
+  font-weight: var(--weight-semibold);
+}
+
+.section-tab[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--ink);
+}
+
+/* Library routes (saved, history, search) hide the feed tabs */
+.app__topbar[data-tabs="hidden"] .section-tabs {
+  display: none;
+}
+
+/* ---- Back button (story and profile pages) -------------------------------- */
+
+.topbar__start {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.topbar__back {
+  display: none;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.topbar__back svg {
+  width: 24px;
+  height: 24px;
+}
+
+.app__topbar[data-back="visible"] .topbar__back {
+  display: grid;
+}

@@ -1,0 +1,129 @@
+/* ==========================================================================
+   Application shell layout
+
+   < 1024px   sticky top bar + section tabs, bottom navigation
+   ≥ 1024px   fixed left sidebar, no top bar / bottom nav
+   ≥ 1280px   feed pages add a right rail (see .feed-layout)
+   ========================================================================== */
+
+.app {
+  min-height: 100dvh;
+}
+
+.app__sidebar {
+  display: none;
+}
+
+.app__main {
+  /* leave room for the fixed bottom navigation */
+  padding-bottom: calc(var(--bottom-nav-h) + var(--safe-bottom) + var(--space-6));
+}
+
+.app__main:focus {
+  outline: none;
+}
+
+.app__view {
+  width: 100%;
+  max-width: calc(var(--content-w) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@media (min-width: 1024px) {
+  .app {
+    display: grid;
+    grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+  }
+
+  .app__sidebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 100dvh;
+    overflow-y: auto;
+    border-right: var(--rule-width) solid var(--rule);
+  }
+
+  .app__topbar,
+  .app__bottom-nav {
+    display: none;
+  }
+
+  .app__main {
+    padding-bottom: var(--space-12);
+  }
+
+  .app__view {
+    padding-top: var(--space-8);
+  }
+}
+
+@media (min-width: 1280px) {
+  .app__view--wide {
+    max-width: calc(var(--content-w-wide) + 2 * var(--gutter));
+  }
+}
+
+/* ---- Feed page: reading column + optional right rail -------------------- */
+
+.feed-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.feed-layout__rail {
+  display: none;
+}
+
+@media (min-width: 1280px) {
+  .feed-layout {
+    grid-template-columns: minmax(0, 1fr) var(--rail-w);
+    column-gap: var(--space-12);
+    align-items: start;
+  }
+
+  .feed-layout__rail {
+    display: block;
+    position: sticky;
+    top: var(--space-8);
+  }
+}
+
+/* ---- Detail screens (story, profile): no bottom bar ------------------------ */
+
+[data-detail="true"] .app__bottom-nav {
+  display: none;
+}
+
+[data-detail="true"] .app__main {
+  padding-bottom: calc(var(--safe-bottom) + var(--space-8));
+}
+
+/* Desktop has no top bar, so detail pages carry their own back link */
+.page-back {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .page-back {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0 0 var(--space-3) calc(-1 * var(--space-1));
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    border-radius: var(--radius-sm);
+    font-size: var(--text-sm);
+    font-weight: var(--weight-medium);
+    color: var(--ink-3);
+  }
+
+  .page-back svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .page-back:hover {
+    color: var(--ink);
+  }
+}

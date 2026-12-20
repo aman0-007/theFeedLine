@@ -1,0 +1,263 @@
+/* ==========================================================================
+   Comments — threaded discussion and comment search hits
+
+   Each level indents behind a hairline rule; collapsing hides a comment's
+   text and replies and shows how many replies are tucked away.
+   ========================================================================== */
+
+.comments {
+  padding-top: var(--space-6);
+}
+
+.comments__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--rule-width) solid var(--rule-strong);
+}
+
+.comments__title {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.comments__collapse {
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.comments__collapse:hover {
+  color: var(--ink);
+}
+
+.comments__empty {
+  padding: var(--space-6) 0;
+  color: var(--ink-3);
+}
+
+/* ---- Tree --------------------------------------------------------------- */
+
+.comment-tree .comment-tree {
+  margin-left: 11px; /* centres the rule under the toggle */
+  padding-left: var(--space-3);
+  border-left: var(--rule-width) solid var(--rule);
+}
+
+.comments > .comment-tree > .comment {
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.comments > .comment-tree > .comment:last-child {
+  border-bottom: 0;
+}
+
+.comment__body {
+  padding: var(--space-3) 0 var(--space-2);
+}
+
+.comment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+}
+
+.comment__toggle {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -1px;
+  border-radius: var(--radius-sm);
+  color: var(--ink-3);
+}
+
+.comment__toggle:hover {
+  background: var(--bg-hover);
+  color: var(--ink);
+}
+
+.comment__toggle-glyph::before {
+  content: "−";
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.comment.is-collapsed > .comment__body .comment__toggle-glyph::before {
+  content: "+";
+}
+
+.comment__author {
+  font-weight: var(--weight-semibold);
+  color: var(--ink-2);
+}
+
+a.comment__author:hover,
+.comment__time:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comment__author--removed {
+  font-weight: var(--weight-regular);
+  font-style: italic;
+}
+
+.comment__op {
+  padding: 0 0.4em;
+  border-radius: var(--radius-sm);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+}
+
+.comment__time {
+  font-variant-numeric: tabular-nums;
+}
+
+.comment__collapsed-count {
+  display: none;
+  font-style: italic;
+}
+
+.comment__text {
+  margin-top: var(--space-1);
+  padding-left: calc(22px + var(--space-2));
+  font-size: var(--text-base);
+}
+
+.comment__text--removed {
+  font-style: italic;
+  color: var(--ink-3);
+}
+
+.comment__more {
+  margin: 0 0 var(--space-3) calc(22px + var(--space-2));
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--accent);
+}
+
+.comment__more:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comment__more:disabled {
+  color: var(--ink-3);
+  cursor: default;
+  text-decoration: none;
+}
+
+/* Collapsed */
+.comment.is-collapsed > .comment__body .comment__text,
+.comment.is-collapsed > .comment-tree,
+.comment.is-collapsed > .comment__more {
+  display: none;
+}
+
+.comment.is-collapsed > .comment__body .comment__collapsed-count {
+  display: inline;
+}
+
+/* Opened from a permalink */
+.comment.is-target > .comment__body {
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+  scroll-margin-top: calc(var(--topbar-h) + var(--space-4));
+}
+
+/* ---- Skeleton ----------------------------------------------------------- */
+
+.comment--skeleton {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.comment--skeleton-reply {
+  margin-left: var(--space-6);
+}
+
+.skel--comment-head {
+  width: 9rem;
+  height: 0.7em;
+  margin-bottom: var(--space-2);
+}
+
+.skel--comment-short {
+  width: 40%;
+  height: 0.8em;
+  margin-top: 0.55em;
+}
+
+/* ---- Comment search hits ------------------------------------------------ */
+
+.comment-hit {
+  padding: var(--space-3) 0 calc(var(--space-3) + 1px);
+  border-bottom: var(--rule-width) solid var(--rule);
+}
+
+.comment-hit__context {
+  margin-bottom: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comment-hit__context a {
+  font-family: var(--font-serif);
+  font-weight: var(--weight-medium);
+  color: var(--ink-2);
+}
+
+.comment-hit__context a:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.comment-hit__text {
+  font-size: var(--text-base);
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Algolia highlights */
+.comment-hit__text em {
+  font-style: normal;
+  background: var(--accent-soft);
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px var(--accent-soft);
+}
+
+@media (min-width: 640px) {
+  .comment-tree .comment-tree {
+    padding-left: var(--space-4);
+  }
+}
+
+/* Deep threads: stop indenting past five levels on small screens */
+@media (max-width: 639px) {
+  .comment-tree .comment-tree .comment-tree .comment-tree .comment-tree .comment-tree {
+    margin-left: 0;
+    padding-left: var(--space-2);
+  }
+}
