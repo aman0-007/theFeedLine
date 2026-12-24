@@ -1,8 +1,22 @@
+<div align="center">
+
+<img src="assets/icons/icon-192.png" alt="The FeedLine logo" width="120" />
+
 # The FeedLine
 
-Hacker News, set in type. The FeedLine is a calm, editorial reader for Hacker News, built as an installable Progressive Web App (PWA). It works on phones, tablets and desktops.
+**Hacker News, set in type**
 
-**[Open The FeedLine](https://aman0-007.github.io/theFeedLine/)**
+A calm, editorial reader for Hacker News that works on phones, tablets and desktops, even offline.
+
+[![Deploy](https://github.com/aman0-007/theFeedLine/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/aman0-007/theFeedLine/actions/workflows/pages/pages-build-deployment)
+[![License: MIT](https://img.shields.io/badge/license-MIT-b5391b.svg)](LICENSE)
+[![Installable PWA](https://img.shields.io/badge/PWA-installable-1c1b19.svg)](manifest.json)
+[![JavaScript ES modules](https://img.shields.io/badge/JavaScript-ES%20modules-f7df1e.svg)](js)
+[![Dependencies: none](https://img.shields.io/badge/dependencies-none-2e7d32.svg)](package.json)
+
+[**Open The FeedLine**](https://aman0-007.github.io/theFeedLine/)
+
+</div>
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/desktop-dark.png">
@@ -16,7 +30,9 @@ Hacker News, set in type. The FeedLine is a calm, editorial reader for Hacker Ne
 
 *Screenshots use sample content.*
 
-It's plain HTML, CSS and vanilla JavaScript (ES modules), with no framework, no build step and no dependencies.
+## About
+
+The FeedLine is an installable Progressive Web App (PWA). It's plain HTML, CSS and vanilla JavaScript (ES modules), with no framework, no build step and no dependencies.
 
 ## Features
 
