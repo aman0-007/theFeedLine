@@ -58,6 +58,36 @@
       "purpose": "maskable"
     }
   ],
+  "screenshots": [
+    {
+      "src": "assets/screenshots/mobile-feed.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Top stories"
+    },
+    {
+      "src": "assets/screenshots/mobile-story.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "A story and its comments"
+    },
+    {
+      "src": "assets/screenshots/desktop-light.png",
+      "sizes": "2560x1600",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Top stories on a desktop"
+    },
+    {
+      "src": "assets/screenshots/desktop-dark.png",
+      "sizes": "2560x1600",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Dark theme"
+    }
+  ],
   "shortcuts": [
     {
       "name": "Top Stories",

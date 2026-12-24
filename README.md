@@ -2,17 +2,31 @@
 
 Hacker News, set in type. The FeedLine is a calm, editorial reader for Hacker News, built as an installable Progressive Web App (PWA). It works on phones, tablets and desktops.
 
+**[Open The FeedLine](https://aman0-007.github.io/theFeedLine/)**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/desktop-dark.png">
+  <img src="assets/screenshots/desktop-light.png" alt="The FeedLine's front page on a desktop: a ranked list of stories with a sidebar and a Most discussed column">
+</picture>
+
+<p>
+  <img src="assets/screenshots/mobile-feed.png" width="260" alt="Top stories on a phone">
+  <img src="assets/screenshots/mobile-story.png" width="260" alt="A story page on a phone, with comments and collapsed replies">
+</p>
+
+*Screenshots use sample content.*
+
 It's plain HTML, CSS and vanilla JavaScript (ES modules), with no framework, no build step and no dependencies.
 
 ## Features
 
 - **Feeds:** Top, New, Best, Ask HN, Show HN and Jobs, with "More stories" pagination. Points, comment counts and rankings update live, with no reload needed.
-- **Story pages:** the post text, poll results and a nested comment thread. Threads can be collapsed, and a link can point to a single comment.
+- **Story pages:** the post text, poll results and a nested comment thread. Replies start collapsed so the main discussion is easy to scan, and a link can point to a single comment.
 - **Search:** the full Hacker News archive. Filter by type (stories, comments, Ask HN, Show HN, jobs), sort by relevance or date, and narrow to a time range.
 - **Author profiles:** karma, join date, about text, and the author's submissions and comments.
 - **My Interests:** pick topics and add your own keywords to get a personal feed ranked by relevance and activity.
 - **Reading progress and reading time:** a progress bar on story pages, "Continue where you left off", stories marked read automatically when finished, and estimated reading times.
-- **Saved and History:** bookmark stories and find recently opened ones again.
+- **Saved and History:** bookmark stories to read later, even offline, and find recently opened ones again.
 - **Themes:** Auto (follows your device), Light and Dark.
 - **Installable and offline:** add it to your home screen, and it opens and shows previously loaded stories without a connection.
 
@@ -56,6 +70,8 @@ favicon.ico
 assets/
   fonts/              Newsreader (serif) and Inter (sans)
   icons/              Favicon, app icons (incl. maskable), Apple touch icon
+  screenshots/        Used here and in the app's install prompt
+  social-card.png     Link preview image
 css/
   tokens.css          Design tokens: colours, type scale, spacing
   base.css, layout.css
@@ -92,6 +108,18 @@ When you change files:
 2. If you add, rename or remove a file, update the `SHELL` list in `sw.js` so it stays available offline.
 
 During development, tick **Update on reload** in DevTools → Application → Service workers. Otherwise you'll see each change one reload late.
+
+If you host it somewhere else, change the absolute URLs in the `<head>` of `index.html` (canonical link and link preview).
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started, [SECURITY.md](SECURITY.md) for security problems, and [CHANGELOG.md](CHANGELOG.md) for what has changed.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The bundled fonts have their own license, the SIL Open Font License 1.1: [Inter](assets/fonts/OFL-Inter.txt) and [Newsreader](assets/fonts/OFL-Newsreader.txt).
 
 ## Disclaimer
 

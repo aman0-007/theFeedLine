@@ -1,8 +1,26 @@
 {
   "name": "the-feedline",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "The FeedLine — an editorial Hacker News reader (static PWA, no build step).",
+  "keywords": [
+    "hacker-news",
+    "news-reader",
+    "pwa",
+    "offline-first",
+    "vanilla-js"
+  ],
+  "homepage": "https://aman0-007.github.io/theFeedLine/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/aman0-007/theFeedLine.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aman0-007/theFeedLine/issues"
+  },
+  "author": "aman0-007 (https://github.com/aman0-007)",
+  "license": "MIT",
   "scripts": {
     "start": "python3 -m http.server 5173 --bind 127.0.0.1"
   }
