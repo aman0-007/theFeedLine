@@ -88,7 +88,7 @@ The FeedLine is a static site: upload the folder to any static host (GitHub Page
 
 When you change files:
 
-1. Bump `VERSION` in `sw.js` so installed copies pick up the update.
+1. Bump `SHELL_VERSION` in `sw.js` so installed copies pick up the update. Leave `DATA_VERSION` alone unless cached API responses become unusable, because changing it deletes readers' offline stories.
 2. If you add, rename or remove a file, update the `SHELL` list in `sw.js` so it stays available offline.
 
 During development, tick **Update on reload** in DevTools → Application → Service workers. Otherwise you'll see each change one reload late.

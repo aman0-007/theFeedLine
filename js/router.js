@@ -36,7 +36,12 @@ export function createRouter({ routes, fallback, defaultPath }) {
     for (const route of compiled) {
       const m = path.match(route.regex);
       if (m) {
-        const params = Object.fromEntries(route.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+        let params;
+        try {
+          params = Object.fromEntries(route.keys.map((k, i) => [k, decodeURIComponent(m[i + 1])]));
+        } catch {
+          break; // malformed escape such as "50%": not a page we have
+        }
         route.handler({ params, query, path });
         return;
       }

@@ -4,22 +4,28 @@
  *   App shell (HTML, CSS, JS, fonts, icons)   precached; stale-while-revalidate
  *   Page navigations                          network first → cached index.html
  *   Firebase JSON (feeds, items, users)       network first (4 s) → last copy
- *   Algolia (threads, search, users)          network first (4 s) → last copy
+ *   Algolia (threads; search and users)       network first (4 s) → last copy
  *   Live endpoints & event streams            never touched (always live)
  *
  * Online, every API request still goes to the network, so the reader always
  * gets the latest news; cached copies are used only when the network fails or
- * stalls. Bump VERSION (and update SHELL) when files are added or renamed.
+ * stalls.
+ *
+ * Bump SHELL_VERSION on every release (and update SHELL when files are added or
+ * renamed). Bump DATA_VERSION only if cached API responses become unusable: it
+ * deletes everything readers have available offline.
  */
 
-const VERSION = 'v4';
-const SHELL_CACHE = `feedline-shell-${VERSION}`;
-const API_CACHE = `feedline-api-${VERSION}`;
-const THREADS_CACHE = `feedline-threads-${VERSION}`;
-const CURRENT = new Set([SHELL_CACHE, API_CACHE, THREADS_CACHE]);
+const SHELL_VERSION = 'v5';
+const DATA_VERSION = 'v4';
+const SHELL_CACHE = `feedline-shell-${SHELL_VERSION}`;
+const API_CACHE = `feedline-api-${DATA_VERSION}`;
+const THREADS_CACHE = `feedline-threads-${DATA_VERSION}`;
+const SEARCH_CACHE = `feedline-search-${DATA_VERSION}`; // apart, so searches can't push out threads
+const CURRENT = new Set([SHELL_CACHE, API_CACHE, THREADS_CACHE, SEARCH_CACHE]);
 
 const NETWORK_TIMEOUT = 4000;
-const LIMITS = { [API_CACHE]: 800, [THREADS_CACHE]: 60 };
+const LIMITS = { [API_CACHE]: 800, [THREADS_CACHE]: 150, [SEARCH_CACHE]: 60 };
 
 const FIREBASE_HOST = 'hacker-news.firebaseio.com';
 const ALGOLIA_HOST = 'hn.algolia.com';
@@ -151,7 +157,8 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (url.hostname === ALGOLIA_HOST && url.pathname.startsWith('/api/v1/')) {
-    event.respondWith(networkFirst(event, request, THREADS_CACHE));
+    const isThread = url.pathname.startsWith('/api/v1/items/');
+    event.respondWith(networkFirst(event, request, isThread ? THREADS_CACHE : SEARCH_CACHE));
   }
 });
 

@@ -58,7 +58,7 @@ export async function render(outlet, { params, query, signal }) {
     return;
   }
 
-  const { story, comments } = result;
+  const { story, comments, commentsFailed = false } = result;
   recordVisit(story.id, story);
   document.title = `${story.title} — The FeedLine`;
 
@@ -85,6 +85,11 @@ export async function render(outlet, { params, query, signal }) {
       </header>
       ${comments.length
         ? commentTree(comments, ctx)
+        : commentsFailed
+        ? html`<div class="comments__empty comments__empty--error" role="alert">
+            <p>Couldn’t load the comments.</p>
+            <button type="button" class="button" data-action="retry">Try again</button>
+          </div>`
         : html`<p class="comments__empty">No comments yet. ${story.commentCount ? 'Replies may take a minute to appear.' : ''}</p>`}`);
   }
 
@@ -99,14 +104,17 @@ export async function render(outlet, { params, query, signal }) {
   // A post with its own text is tracked to the end of that text, not through the
   // comments; link posts have only the discussion to read, so the whole page counts.
   const postOnly = (story.wordCount ?? 0) >= MIN_WORDS_FOR_READING_TIME;
-  trackReading({
-    outlet,
-    storyId: story.id,
-    words: postOnly ? story.wordCount : (story.wordCount ?? 0) + discussionWords,
-    content: postOnly ? storySlot.querySelector('.story-page') : null,
-    signal,
-    allowResume: !targetId,
-  });
+  // Without its comments a link post has nothing to read here, so don't track it.
+  if (postOnly || !commentsFailed) {
+    trackReading({
+      outlet,
+      storyId: story.id,
+      words: postOnly ? story.wordCount : (story.wordCount ?? 0) + discussionWords,
+      content: postOnly ? storySlot.querySelector('.story-page') : null,
+      signal,
+      allowResume: !targetId,
+    });
+  }
   watchStory(outlet, story, signal);
 
   if (targetId) {
