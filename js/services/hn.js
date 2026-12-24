@@ -17,8 +17,16 @@ import {
 const DAY = 86_400;
 const STORY_TREE_TYPES = new Set(['story', 'job', 'poll']);
 const MAX_PARENT_HOPS = 100;
-/** Topic searches per personal-feed load (Algolia allows 10k requests/hour; stay polite). */
-const MAX_INTEREST_QUERIES = 10;
+/**
+ * How long a story page waits for both APIs before going ahead with one. Longer
+ * than NETWORK_TIMEOUT in sw.js, so a cached thread still gets used.
+ */
+const SLOW_API_WAIT = 5_000;
+/**
+ * Searches per personal-feed load (Algolia allows 10k requests/hour; stay polite).
+ * Room for every custom keyword (up to 12) plus 10 topics.
+ */
+const MAX_INTEREST_QUERIES = 22;
 
 /** Time windows for search, in seconds. */
 export const SEARCH_RANGES = { all: 0, '24h': DAY, week: 7 * DAY, month: 30 * DAY, year: 365 * DAY };
@@ -26,12 +34,13 @@ export const SEARCH_RANGES = { all: 0, '24h': DAY, week: 7 * DAY, month: 30 * DA
 /**
  * @param {{ firebase?: ReturnType<typeof import('./firebase.js').createFirebaseClient>,
  *           algolia?: ReturnType<typeof import('./algolia.js').createAlgoliaClient>,
- *           snapshotTtl?: number, now?: () => number }} [deps]
+ *           snapshotTtl?: number, slowApiWait?: number, now?: () => number }} [deps]
  */
 export function createHnService({
   firebase = defaultFirebase,
   algolia = defaultAlgolia,
   snapshotTtl = 5 * 60_000,
+  slowApiWait = SLOW_API_WAIT,
   now = Date.now,
 } = {}) {
   /**
@@ -90,47 +99,76 @@ export function createHnService({
    *
    * Fetches Firebase (fresh score/count + ranked top-level order) and Algolia
    * (whole tree in one request) in parallel. If Algolia doesn't have the item
-   * yet — common for posts under a few minutes old — falls back to Firebase
+   * yet (common for posts under a few minutes old) or is slow, falls back to Firebase
    * top-level comments; their replies load on demand via getComments().
    *
    * @param {number} id
    * @returns {Promise<{ story: import('./normalize.js').Story,
    *                     comments: import('./normalize.js').Comment[],
+   *                     commentsFailed?: boolean,
    *                     source: 'algolia'|'firebase' } | null>}
+   *   `commentsFailed`: the story loaded but its comments couldn't be fetched.
    */
   async function getStory(id, { signal } = {}) {
-    const [fbResult, alResult] = await Promise.allSettled([
-      firebase.getItem(id, { signal }),
-      algolia.getItem(id, { signal }),
-    ]);
+    /** @type {PromiseSettledResult<any>|null} null while the request is still running */
+    let fbResult = null;
+    let alResult = null;
+    const settle = (promise, store) => promise.then(
+      (value) => store({ status: 'fulfilled', value }),
+      (reason) => store({ status: 'rejected', reason }),
+    );
+    const fbDone = settle(firebase.getItem(id, { signal }), (r) => { fbResult = r; });
+    const alDone = settle(algolia.getItem(id, { signal }), (r) => { alResult = r; });
+    const bothDone = Promise.all([fbDone, alDone]);
+    // Algolia serves comments from the same endpoint; only story-like trees are threads.
+    const getThread = () => {
+      const tree = alResult?.value;
+      return tree && STORY_TREE_TYPES.has(tree.type) ? threadFromAlgolia(tree) : null;
+    };
+    const usable = () => Boolean(storyFromFirebase(fbResult?.value) || getThread());
+
+    // Prefer having both, but don't let one slow API hold the page hostage.
+    let timer = 0;
+    await Promise.race([bothDone, new Promise((resolve) => { timer = setTimeout(resolve, slowApiWait); })]);
+    clearTimeout(timer);
+    if (!usable()) await Promise.race([fbDone, alDone]);
+    if (!usable()) await bothDone;
     if (signal?.aborted) throw new DOMException('Aborted', 'AbortError');
 
-    const fbItem = fbResult.status === 'fulfilled' ? fbResult.value : null;
-    // Algolia serves comments from the same endpoint; only story-like trees are threads.
-    const tree = alResult.status === 'fulfilled' ? alResult.value : null;
-    const thread = tree && STORY_TREE_TYPES.has(tree.type) ? threadFromAlgolia(tree) : null;
+    const fbItem = fbResult?.value ?? null;
+    const thread = getThread();
 
     // Both failed outright → surface the error rather than "not found".
-    if (fbResult.status === 'rejected' && alResult.status === 'rejected') throw fbResult.reason;
+    if (fbResult?.status === 'rejected' && alResult?.status === 'rejected') throw fbResult.reason;
 
     const fbStory = storyFromFirebase(fbItem);
 
     if (!fbStory && !thread) {
       // Missing, or not a story (e.g. a comment id) — let the caller decide.
-      if (fbResult.status === 'rejected') throw fbResult.reason;
+      if (fbResult?.status === 'rejected') throw fbResult.reason;
       return null;
     }
 
-    if (thread) {
-      const story = fbStory
-        ? { ...thread.story, ...pick(fbStory, ['score', 'commentCount', 'title', 'url', 'html', 'excerpt', 'deleted', 'dead', 'kids']), source: 'firebase' }
-        : thread.story;
-      return { story, comments: orderByKids(thread.comments, fbStory?.kids), source: 'algolia' };
-    }
+    if (thread) return withThread(fbStory, thread);
 
-    // Algolia unavailable / not indexed: first level from Firebase.
-    const comments = await getComments(fbStory.kids, { signal });
-    return { story: fbStory, comments, source: 'firebase' };
+    // Algolia unavailable / slow / not indexed: first level from Firebase. If
+    // Algolia is still running, its full thread is used should it arrive first.
+    const sources = [getComments(fbStory.kids, { signal }).then((comments) => ({ story: fbStory, comments, source: 'firebase' }))];
+    if (!alResult) {
+      sources.push(new Promise((resolve) => {
+        alDone.then(() => {
+          const late = getThread();
+          if (late) resolve(withThread(fbStory, late));
+        });
+      }));
+    }
+    try {
+      return await Promise.race(sources);
+    } catch (err) {
+      if (signal?.aborted || err?.name === 'AbortError') throw err;
+      // The story itself loaded; don't lose it because its comments didn't.
+      return { story: fbStory, comments: [], commentsFailed: true, source: 'firebase' };
+    }
   }
 
   /**
@@ -276,7 +314,8 @@ export function createHnService({
    *   - the most popular stories of the last few days (Algolia, one request)
    *   - a targeted Algolia search per topic query (recent stories only)
    * Duplicates are merged, preferring Firebase's fresher points/comment counts.
-   * Fails only if every source fails.
+   * Fails only if every source fails. `queries` past the limit are dropped, so
+   * put the most important first.
    *
    * @param {{ queries?: string[], days?: number, signal?: AbortSignal }} [opts]
    * @returns {Promise<{ stories: import('./normalize.js').Story[], fetchedAt: number }>}
@@ -349,6 +388,14 @@ export function createHnService({
 }
 
 /* ---- helpers ------------------------------------------------------------ */
+
+/** Algolia's thread with Firebase's fresher story fields and comment ranking, if available. */
+function withThread(fbStory, thread) {
+  const story = fbStory
+    ? { ...thread.story, ...pick(fbStory, ['score', 'commentCount', 'title', 'url', 'html', 'excerpt', 'deleted', 'dead', 'kids']), source: 'firebase' }
+    : thread.story;
+  return { story, comments: orderByKids(thread.comments, fbStory?.kids), source: 'algolia' };
+}
 
 function pick(obj, keys) {
   const out = {};

@@ -83,10 +83,22 @@ function rememberStory(id) {
 
 document.addEventListener('themechange', refreshThemeControls);
 
+/** Fetch a saved story's whole thread so the service worker keeps it for offline reading. */
+function keepForOffline(id) {
+  hn.getStory(id).catch(() => {});
+}
+
 /* ---- Global event delegation -------------------------------------------- */
 
 document.addEventListener('click', (e) => {
   const target = /** @type {HTMLElement} */ (e.target);
+
+  // Hash links are routes, so the skip link moves focus itself.
+  if (target.closest('.skip-link')) {
+    e.preventDefault();
+    main.focus();
+    return;
+  }
 
   const themeOption = target.closest('[data-theme-value]');
   if (themeOption) {
@@ -111,7 +123,10 @@ document.addEventListener('click', (e) => {
       btn.setAttribute('aria-label', pressed ? 'Remove from saved' : 'Save story');
     });
     setSaved(id, pressed);
-    if (pressed) rememberStory(id);
+    if (pressed) {
+      rememberStory(id);
+      keepForOffline(id);
+    }
     return;
   }
 
@@ -218,7 +233,9 @@ function show(navKey, view, match, { detail = false } = {}) {
   } else if (!firstRender) {
     window.scrollTo(0, 0);
   }
-  if (!firstRender) main.focus({ preventScroll: true });
+  const autofocus = outlet.querySelector('[autofocus]');
+  if (autofocus) autofocus.focus({ preventScroll: true });
+  else if (!firstRender) main.focus({ preventScroll: true });
   firstRender = false;
 }
 
@@ -230,7 +247,7 @@ const router = createRouter({
     { pattern: '/saved', handler: (m) => show('saved', library.saved, m) },
     { pattern: '/history', handler: (m) => show('history', library.history, m) },
     { pattern: '/item/:id', handler: (m) => show(null, itemView, m, { detail: true }) },
-    { pattern: '/user/:id', handler: (m) => show(null, userView, m) },
+    { pattern: '/user/:id', handler: (m) => show(null, userView, m, { detail: true }) },
     {
       pattern: '/:feed',
       handler: (m) => (FEED_KEYS.has(m.params.feed)

@@ -136,7 +136,9 @@ export async function render(outlet, { signal }) {
 
     let pool;
     try {
-      pool = await hn.getInterestPool({ queries: topics.map((t) => t.query), signal: runSignal });
+      // Custom keywords first: topics also match popular stories, niche keywords rely on their search.
+      const queries = [...activeTopics({ topics: [], custom: interests.custom }), ...topics].map((t) => t.query);
+      pool = await hn.getInterestPool({ queries, signal: runSignal });
     } catch (err) {
       if (isAbortError(err) || runSignal.aborted) return;
       console.error(err);

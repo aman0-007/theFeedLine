@@ -1,7 +1,8 @@
 /**
  * fetch wrapper used by every API module.
  *
- *  - Per-attempt timeout, linked to the caller's AbortSignal
+ *  - Per-attempt timeout, linked to the caller's AbortSignal. It covers the
+ *    body too: each chunk restarts it, so slow downloads finish, stalled ones fail
  *  - Retries with exponential backoff + jitter for transient failures
  *    (network errors, timeouts, 408/425/429/5xx); honours Retry-After
  *  - Never retries after the caller aborts
@@ -61,19 +62,42 @@ function retryAfterMs(response) {
   return Number.isFinite(date) ? Math.max(0, date - Date.now()) : null;
 }
 
+/** Read the body as text, calling `onChunk` as data arrives. */
+async function readText(response, onChunk) {
+  if (!response.body?.getReader) return response.text();
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    onChunk();
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
 /**
- * One attempt: fetch with a timeout tied to the outer signal.
- * @returns {Promise<Response>}
+ * One attempt: fetch and read the body, with a timeout tied to the outer signal.
+ * `text` is only read for successful responses.
+ * @returns {Promise<{ response: Response, text: string }>}
  */
 async function attempt(url, { signal, timeout, fetchImpl, headers }) {
   const controller = new AbortController();
   let timedOut = false;
-  const timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeout);
+  let timer = 0;
+  const restartTimer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => { timedOut = true; controller.abort(); }, timeout);
+  };
+  restartTimer();
   const onAbort = () => controller.abort();
   signal?.addEventListener('abort', onAbort, { once: true });
 
   try {
-    return await fetchImpl(url, { signal: controller.signal, headers, credentials: 'omit' });
+    const response = await fetchImpl(url, { signal: controller.signal, headers, credentials: 'omit' });
+    restartTimer();
+    const text = response.ok ? await readText(response, restartTimer) : '';
+    return { response, text };
   } catch (err) {
     if (signal?.aborted) throw abortError();
     if (timedOut) throw new ApiError(`Request timed out after ${timeout}ms`, { code: 'timeout', url, cause: err });
@@ -90,7 +114,7 @@ async function attempt(url, { signal, timeout, fetchImpl, headers }) {
  * @param {string} url
  * @param {{
  *   signal?: AbortSignal,
- *   timeout?: number,          per attempt, ms
+ *   timeout?: number,          per attempt, ms without any response data
  *   retries?: number,          additional attempts after the first
  *   retryBase?: number,        backoff base, ms
  *   notFoundAsNull?: boolean,  resolve null on HTTP 404
@@ -111,7 +135,7 @@ export async function fetchJson(url, {
     let waitMs = null;
 
     try {
-      const response = await attempt(url, { signal, timeout, fetchImpl, headers: { Accept: 'application/json' } });
+      const { response, text } = await attempt(url, { signal, timeout, fetchImpl, headers: { Accept: 'application/json' } });
 
       if (response.status === 404 && notFoundAsNull) return null;
 
@@ -121,13 +145,6 @@ export async function fetchJson(url, {
         throw err;
       }
 
-      let text;
-      try {
-        text = await response.text();
-      } catch (err) {
-        if (signal?.aborted) throw abortError();
-        throw new ApiError('Connection dropped while reading response', { code: 'network', url, cause: err });
-      }
       try {
         return JSON.parse(text);
       } catch (err) {

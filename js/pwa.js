@@ -62,7 +62,7 @@ function watchConnectivity({ outlet, main, refreshRoute }) {
   addEventListener('online', () => {
     update();
     // Feeds refresh themselves; pages that failed while offline get another go.
-    if (outlet.querySelector('.empty-state--error')) refreshRoute();
+    if (outlet.querySelector('.empty-state--error, .comments__empty--error')) refreshRoute();
   });
 }
 
