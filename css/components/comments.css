@@ -2,7 +2,8 @@
    Comments — threaded discussion and comment search hits
 
    Each level indents behind a hairline rule; collapsing hides a comment's
-   text and replies and shows how many replies are tucked away.
+   text and replies and shows how many replies are tucked away. Top-level
+   comments start folded: text visible, replies behind a button.
    ========================================================================== */
 
 .comments {
@@ -168,6 +169,13 @@ a.comment__author:hover,
 
 .comment.is-collapsed > .comment__body .comment__collapsed-count {
   display: inline;
+}
+
+/* Replies tucked away (the default for top-level comments) */
+.comment.is-folded > .comment-tree,
+.comment.is-folded > .comment__replies .comment__replies-hide,
+.comment:not(.is-folded) > .comment__replies .comment__replies-show {
+  display: none;
 }
 
 /* Opened from a permalink */

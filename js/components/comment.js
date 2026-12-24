@@ -16,10 +16,13 @@ import { timeAgo, isoTime, plural } from '../utils/format.js';
  * A nested <ol> of comments.
  * @param {Comment[]} comments
  * @param {ThreadContext} ctx
+ * @param {{ foldable?: boolean, openIds?: Set<number> }} [opts]
+ *   foldable: tuck each comment's replies behind a "Show replies" button (used
+ *             for the top level), except for the comments in `openIds`
  */
-export function commentTree(comments, ctx) {
+export function commentTree(comments, ctx, { foldable = false, openIds = new Set() } = {}) {
   if (!comments.length) return '';
-  return html`<ol class="comment-tree">${comments.map((c) => commentItem(c, ctx))}</ol>`;
+  return html`<ol class="comment-tree">${comments.map((c) => commentItem(c, ctx, { foldable, open: openIds.has(c.id) }))}</ol>`;
 }
 
 /**
@@ -27,8 +30,10 @@ export function commentTree(comments, ctx) {
  * Firebase fallback loads one level at a time) get a "Load replies" button.
  * @param {Comment} c
  * @param {ThreadContext} ctx
+ * @param {{ foldable?: boolean, open?: boolean }} [opts]
  */
-export function commentItem(c, ctx) {
+export function commentItem(c, ctx, { foldable = false, open = false } = {}) {
+  const canFold = foldable && c.children.length > 0;
   const removed = c.deleted || c.dead;
   const isOp = Boolean(c.by && ctx.opId && c.by === ctx.opId);
   const pendingKids = c.childrenLoaded ? [] : c.kids;
@@ -36,7 +41,7 @@ export function commentItem(c, ctx) {
   const permalink = `#/item/${ctx.storyId}?c=${c.id}`;
 
   return html`
-    <li class="comment ${c.id === ctx.targetId ? 'is-target' : ''}" id="c-${c.id}" data-comment-id="${c.id}">
+    <li class="comment ${c.id === ctx.targetId ? 'is-target' : ''} ${canFold && !open ? 'is-folded' : ''}" id="c-${c.id}" data-comment-id="${c.id}">
       <article class="comment__body" aria-label="${removed ? 'Removed comment' : `Comment by ${c.by}`}">
         <header class="comment__head">
           <button type="button" class="comment__toggle" data-action="toggle-comment" aria-expanded="true"
@@ -56,6 +61,11 @@ export function commentItem(c, ctx) {
           ? html`<p class="comment__text comment__text--removed">This comment was ${c.deleted ? 'deleted' : 'flagged'}.</p>`
           : html`<div class="comment__text prose">${sanitizeHtml(c.html)}</div>`}
       </article>
+      ${canFold
+        ? html`<button type="button" class="comment__more comment__replies" data-action="toggle-replies" aria-expanded="${String(open)}">
+            <span class="comment__replies-show">Show ${plural(replyCount, 'reply', 'replies')}</span><span class="comment__replies-hide">Hide replies</span>
+          </button>`
+        : ''}
       ${c.children.length ? commentTree(c.children, ctx) : ''}
       ${pendingKids.length
         ? html`<button type="button" class="comment__more" data-action="load-replies" data-kids="${pendingKids.join(',')}">

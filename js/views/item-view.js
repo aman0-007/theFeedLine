@@ -10,6 +10,13 @@ import { savedIds, recordVisit } from '../services/library.js';
 import { errorState, isAbortError, backLink } from './shared.js';
 
 /**
+ * Threads whose replies the reader opened, per story, for this session: coming
+ * back to a story (e.g. from a profile) shows it as they left it.
+ * @type {Map<number, Set<number>>}
+ */
+const openThreads = new Map();
+
+/**
  * Story page: #/item/:id, optionally ?c=<commentId> to open at a comment.
  * Comment IDs are resolved to their story and redirected.
  *
@@ -68,6 +75,13 @@ export async function render(outlet, { params, query, signal }) {
   storySlot.setAttribute('aria-busy', 'false');
 
   const ctx = { opId: story.by, storyId: story.id, targetId };
+  if (!openThreads.has(story.id)) openThreads.set(story.id, new Set());
+  const openIds = openThreads.get(story.id);
+  // Replies start folded, except the thread a permalink points into.
+  const targetThread = targetId && comments.find((c) => containsComment(c, targetId));
+  if (targetThread) openIds.add(targetThread.id);
+  const foldable = comments.filter((c) => c.children.length);
+  const allOpen = foldable.every((c) => openIds.has(c.id));
   const discussionWords = countCommentWords(comments);
 
   if (story.type === 'job') {
@@ -81,10 +95,10 @@ export async function render(outlet, { params, query, signal }) {
             ? html`<span class="comments__readtime">${readingTime(discussionWords)}</span>`
             : ''}
         </h2>
-        ${comments.length ? html`<button type="button" class="comments__collapse" data-action="collapse-all">Collapse all</button>` : ''}
+        ${foldable.length ? html`<button type="button" class="comments__collapse" data-action="toggle-all">${allOpen ? 'Collapse all' : 'Expand all'}</button>` : ''}
       </header>
       ${comments.length
-        ? commentTree(comments, ctx)
+        ? commentTree(comments, ctx, { foldable: true, openIds })
         : commentsFailed
         ? html`<div class="comments__empty comments__empty--error" role="alert">
             <p>Couldn’t load the comments.</p>
@@ -98,7 +112,7 @@ export async function render(outlet, { params, query, signal }) {
   }
 
   // The outlet outlives this render: the listener goes away when the route changes.
-  outlet.addEventListener('click', (e) => onClick(e, { outlet, ctx, signal }), { signal });
+  outlet.addEventListener('click', (e) => onClick(e, { outlet, ctx, openIds, signal }), { signal });
 
   // Progress bar, saved position and auto "read" — not when opened at a specific comment.
   // A post with its own text is tracked to the end of that text, not through the
@@ -126,7 +140,7 @@ export async function render(outlet, { params, query, signal }) {
 
 /* ---- Interaction -------------------------------------------------------- */
 
-async function onClick(e, { outlet, ctx, signal }) {
+async function onClick(e, { outlet, ctx, openIds, signal }) {
   const target = /** @type {HTMLElement} */ (e.target);
 
   const toggle = target.closest('[data-action="toggle-comment"]');
@@ -136,12 +150,21 @@ async function onClick(e, { outlet, ctx, signal }) {
     return;
   }
 
-  const collapseAll = target.closest('[data-action="collapse-all"]');
-  if (collapseAll) {
-    const collapse = collapseAll.dataset.state !== 'collapsed';
-    outlet.querySelectorAll('.comments > .comment-tree > .comment').forEach((li) => setCollapsed(li, collapse));
-    collapseAll.dataset.state = collapse ? 'collapsed' : 'expanded';
-    collapseAll.textContent = collapse ? 'Expand all' : 'Collapse all';
+  const replies = target.closest('[data-action="toggle-replies"]');
+  if (replies) {
+    const li = replies.closest('.comment');
+    setFolded(li, !li.classList.contains('is-folded'), openIds);
+    updateToggleAll(outlet);
+    return;
+  }
+
+  if (target.closest('[data-action="toggle-all"]')) {
+    const fold = !outlet.querySelector('.comment.is-folded');
+    foldableComments(outlet).forEach((li) => {
+      setFolded(li, fold, openIds);
+      if (!fold) setCollapsed(li, false);
+    });
+    updateToggleAll(outlet);
     return;
   }
 
@@ -169,6 +192,23 @@ async function onClick(e, { outlet, ctx, signal }) {
       more.dataset.label = label;
     }
   }
+}
+
+/** Top-level comments that have replies to show or hide. */
+const foldableComments = (outlet) => [...outlet.querySelectorAll('.comment__replies')].map((btn) => btn.closest('.comment'));
+
+/** Show or hide a top-level comment's replies; its own text stays visible. */
+function setFolded(li, folded, openIds) {
+  li.classList.toggle('is-folded', folded);
+  li.querySelector(':scope > .comment__replies')?.setAttribute('aria-expanded', String(!folded));
+  const id = Number(li.dataset.commentId);
+  if (folded) openIds.delete(id);
+  else openIds.add(id);
+}
+
+function updateToggleAll(outlet) {
+  const btn = outlet.querySelector('[data-action="toggle-all"]');
+  if (btn) btn.textContent = outlet.querySelector('.comment.is-folded') ? 'Expand all' : 'Collapse all';
 }
 
 function setCollapsed(li, collapsed) {
@@ -219,6 +259,11 @@ function showNotFound(outlet) {
     text: 'It may have been deleted, flagged, or not exist yet.',
     action: { label: 'Back to the front page', href: '#/top' },
   }));
+}
+
+/** Whether `id` is this comment or one of its loaded replies. */
+function containsComment(comment, id) {
+  return comment.id === id || comment.children.some((c) => containsComment(c, id));
 }
 
 /** Words across a loaded comment tree (sets the discussion's reading time). */
